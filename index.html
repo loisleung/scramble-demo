@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#07080a" />
+    <title>Scramble · SWE Factory</title>
+    <link rel="stylesheet" href="tokens.css" />
+    <link rel="stylesheet" href="styles.css" />
+    <script defer src="office.js"></script>
+    <script defer src="pixel-buttons.js"></script>
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <main>
+      <section class="studio" aria-label="Factory office">
+        <h1 class="brand">Scramble</h1>
+        <div class="scene">
+          <canvas
+            id="office-canvas"
+            width="640"
+            height="336"
+            role="img"
+            aria-label="Seven workers in the Scramble office. Read their current tasks in Tasks, workers and release, and their updates in Activity feed."
+          ></canvas>
+        </div>
+        <div class="hud">
+          <p id="office-update" role="status"></p>
+          <nav class="dock" aria-label="Office controls">
+            <button id="ask-open" class="side" aria-haspopup="dialog">
+              <span aria-hidden="true" class="ask-icon">✧</span>Ask Scramble
+            </button>
+            <div class="action">
+              <button id="new-run" class="primary">I want to build a new project</button>
+              <p id="run-reason" role="status"></p>
+            </div>
+            <button id="channel-open" class="side" aria-haspopup="dialog">
+              <span aria-hidden="true" class="channel-icon">≡</span>Activity feed
+            </button>
+          </nav>
+          <nav class="progress" aria-label="Project progress">
+            <div class="progress-head">
+              <span>Project progress</span>
+            </div>
+            <ol id="progress-stages"></ol>
+          </nav>
+        </div>
+      </section>
+      <div class="workbench">
+        <header class="project">
+          <div>
+            <h2 id="idea">Waiting for a run</h2>
+            <p class="run-line">
+              <span id="connection" role="status">Connecting</span
+              ><span id="run-state"></span>
+            </p>
+          </div>
+          <div class="project-actions">
+          <button type="button" id="new-brief" aria-haspopup="dialog" hidden>
+            Start a new project
+          </button>
+          <label class="viewing"
+            ><span class="visually-hidden">Viewing</span
+            ><select id="source">
+              <option value="live">Live</option>
+              <option value="replay">Last run</option>
+              <option value="demo">Demo</option>
+            </select></label
+          >
+          </div>
+        </header>
+        <section
+          id="spec-review"
+          class="spec-review"
+          aria-labelledby="spec-title"
+          hidden
+        >
+          <div class="section-heading">
+            <h3 id="spec-title"><span class="step" aria-hidden="true">1</span>Review the spec</h3>
+            <span class="spec-meta"
+              ><span id="spec-version"></span
+              ><button
+                type="button"
+                id="spec-toggle"
+                aria-controls="spec-draft"
+                aria-expanded="false"
+                hidden
+              >
+                View spec
+              </button></span
+            >
+          </div>
+          <p id="spec-status" role="status"></p>
+          <div id="spec-draft">
+            <h3>Proposed behaviors</h3>
+            <ul id="spec-behaviors"></ul>
+            <h3>Assumptions that affect the build</h3>
+            <ul id="spec-assumptions"></ul>
+            <p id="spec-no-assumptions" hidden>None flagged.</p>
+            <div id="spec-actions">
+              <button type="button" class="primary" id="spec-approve">
+                Approve spec
+              </button>
+              <button
+                type="button"
+                id="spec-revise"
+                aria-controls="spec-changes"
+                aria-expanded="false"
+              >
+                Revise
+              </button>
+            </div>
+            <form
+              id="spec-changes"
+              method="post"
+              aria-label="Request a spec revision"
+              hidden
+            >
+              <label id="changes-label" for="spec-feedback"
+                >What should change?</label
+              >
+              <textarea
+                id="spec-feedback"
+                name="feedback"
+                rows="3"
+                maxlength="8000"
+                required
+              ></textarea>
+              <button type="submit" class="primary" id="spec-send">
+                Request revision
+              </button>
+              <button type="button" id="spec-cancel">Cancel</button>
+            </form>
+          </div>
+          <p id="spec-error" role="alert"></p>
+        </section>
+
+        <div class="playback" id="playback" hidden>
+          <button id="play">Play</button
+          ><label for="seek">Replay position</label>
+          <input type="range" id="seek" min="0" max="0" value="0" /><output
+            id="position"
+          ></output>
+          <button id="speed" aria-label="Playback speed">1×</button>
+        </div>
+        <details class="details" id="build-step">
+          <summary>
+            Tasks, workers and release
+          </summary>
+          <p id="run-id"></p>
+          <div class="metrics" id="metrics"></div>
+          <div class="section-heading">
+            <h2>Task board</h2>
+            <span id="board-count"></span>
+          </div>
+          <div class="board" id="board"></div>
+          <div class="section-heading">
+            <h2>Worker activity</h2>
+            <label
+              ><span class="visually-hidden">Worker</span
+              ><select id="worker-select"></select
+            ></label>
+          </div>
+          <div id="worker-detail"></div>
+          <h2>Release</h2>
+          <div class="ship" id="ship"></div>
+        </details>
+      </div>
+    </main>
+    <dialog id="run-dialog" aria-labelledby="run-title">
+      <form id="run-form" novalidate>
+        <div class="section-heading">
+          <h2 id="run-title">Start a run</h2>
+          <button class="close" aria-label="Close" type="button">×</button>
+        </div>
+        <label for="run-idea">What should the factory build?</label>
+        <textarea
+          id="run-idea"
+          required
+          maxlength="4000"
+          rows="4"
+          placeholder="A simple notes app"
+        ></textarea>
+        <p id="run-error" role="alert"></p>
+        <button class="primary" id="submit-run">Start run</button>
+      </form>
+    </dialog>
+    <dialog id="ask-dialog" aria-labelledby="ask-title">
+      <div class="section-heading">
+        <h2 id="ask-title">Ask Scramble</h2>
+        <button class="close" aria-label="Close" type="button">×</button>
+      </div>
+      <div id="ask-history" role="log" aria-label="Conversation"></div>
+      <form id="ask-form" novalidate>
+        <label for="ask-input">Ask anything about Scramble or this build</label>
+        <div class="composer">
+          <input
+            id="ask-input"
+            required
+            maxlength="1000"
+            placeholder="How is my app coming along?"
+            autocomplete="off"
+          /><button class="primary">Ask</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="worker-dialog" aria-labelledby="worker-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow" id="worker-status"></p>
+          <h2 id="worker-title"></h2>
+        </div>
+        <button class="close" aria-label="Close" type="button">×</button>
+      </div>
+      <div id="worker-panel"></div>
+    </dialog>
+    <dialog id="channel-dialog" aria-labelledby="channel-title">
+      <div class="section-heading">
+        <h2 id="channel-title">Activity feed</h2>
+        <span id="post-count"></span
+        ><button class="close" aria-label="Close" type="button">×</button>
+      </div>
+      <div id="messages" class="messages"></div>
+    </dialog>
+  </body>
+</html>
