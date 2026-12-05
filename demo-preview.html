@@ -52,6 +52,16 @@
   }
   h1 { margin: 0; font-size: clamp(28px, 4vw, 40px); line-height: 1.15; letter-spacing: -0.02em; }
   .lede { max-width: 60ch; margin: 12px 0 28px; color: var(--muted); font-size: 17px; }
+  .notice {
+    margin: 0 0 24px;
+    padding: 14px 16px;
+    border: 1px solid #f3d9a4;
+    border-radius: 12px;
+    background: #fff8e8;
+    color: #5c4300;
+    font-size: 14px;
+  }
+  .notice a { color: #7a5200; font-weight: 600; }
   .search {
     display: flex;
     align-items: center;
@@ -163,9 +173,9 @@
 </head>
 <body>
   <div class="emergency" role="region" aria-label="Emergency numbers">
-    <span><strong>Emergency:</strong> ambulance <a href="tel:119">119</a> (free, 24 hours)</span>
+    <span><strong>Emergency:</strong> ambulance <a href="tel:119">119</a> (free, interpreters available)</span>
     <span>Police <a href="tel:110">110</a></span>
-    <span>Visitor hotline in English <a href="tel:05038162787">050-3816-2787</a> (24 hours)</span>
+    <span>Visitor hotline in English, Chinese and Korean <a href="tel:05038162787">050-3816-2787</a> (24 hours)</span>
   </div>
   <main>
     <p class="eyebrow">Tokyo · Health</p>
@@ -174,6 +184,15 @@
       What to do if you live in or visit Tokyo and need a doctor, with or without Japanese health
       insurance.
     </p>
+
+    <aside class="notice" role="note">
+      <strong>Not an official source.</strong> This guide summarises public information to help you
+      get started. Rules, fees and hours change, so check the
+      <a href="https://www.hokeniryo.metro.tokyo.lg.jp/iryo/iryo_hoken/medical_info_eng" target="_blank" rel="noopener">Tokyo Medical Information Site</a>
+      (Tokyo Metropolitan Government),
+      <a href="https://www.hokeniryo.metro.tokyo.lg.jp/iryo/iryo_hoken/medical_info_eng/insurance" target="_blank" rel="noopener">its health insurance page</a>,
+      or your ward office before you rely on it. Last checked December 2026.
+    </aside>
 
     <label class="search">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -196,9 +215,10 @@
     </section>
 
     <footer>
-      Built by the Scramble demo team. A summary for illustration: rules, fees and opening hours
-      change, so confirm with your ward office, your insurer or the Tokyo Metropolitan Government
-      before you rely on it.
+      Built by the Scramble demo team. Not an official source: check the
+      <a href="https://www.hokeniryo.metro.tokyo.lg.jp/iryo/iryo_hoken/medical_info_eng" target="_blank" rel="noopener">Tokyo Medical Information Site</a>,
+      <a href="https://www.japan.travel/en/plan/hotline/" target="_blank" rel="noopener">JNTO’s Japan Visitor Hotline</a>
+      and your ward office for current rules, fees and hours.
     </footer>
   </main>
 
@@ -211,11 +231,11 @@ const paths = [
     tag: "Covered",
     keys: "employee health insurance shakai hoken company work job employer kenko hoken card",
     steps: [
-      "Your employer enrolls you when you start. You receive a health insurance card (or use your My Number card).",
+      "Your employer enrolls you when you start. Use your My Number card as your insurance card, or the insurance certificate you're sent.",
       "Bring the card to any clinic or hospital. Family members you support may be covered too.",
       "If a month’s bills get very high, the high-cost medical expense benefit caps what you pay.",
     ],
-    cost: "You usually pay 30% of the cost at the counter. Premiums come out of your salary.",
+    cost: "Ages 6–69 pay 30% of the cost at the counter (under 6: 20%; 70 and over: less). Premiums come out of your salary.",
   },
   {
     id: "nhi",
@@ -224,11 +244,11 @@ const paths = [
     tag: "Covered once you join",
     keys: "national health insurance nhi kokuho kokumin kenko hoken student freelance self-employed resident ward office city hall join enroll",
     steps: [
-      "If you are staying 3 months or more, join NHI at your ward or city office after registering your address. Bring your residence card.",
-      "You get an insurance card. Premiums are based on last year’s income; students and low earners often pay less.",
+      "If you are staying 3 months or more, join NHI at your ward or city office within 14 days of registering your address. Bring your residence card.",
+      "Premiums are based on last year’s income; students and low earners often pay less.",
       "Show the card at clinics and pharmacies, as with company insurance.",
     ],
-    cost: "You usually pay 30% of the cost. Join promptly: unpaid premiums can be charged back from the date you became eligible.",
+    cost: "Ages 6–69 pay 30% of the cost. Join promptly: if you enroll late, premiums are charged back to the date you became eligible.",
   },
   {
     id: "travel",
@@ -241,7 +261,7 @@ const paths = [
       "Otherwise pay at the clinic, then keep the receipt and the doctor’s statement.",
       "Send them to your insurer to claim the money back.",
     ],
-    cost: "You pay the full cost upfront. A simple clinic visit is often several thousand yen; ask for an estimate first.",
+    cost: "You pay the full cost upfront, and some hospitals ask for a deposit. Ask for an estimate first.",
   },
   {
     id: "none",
@@ -252,10 +272,10 @@ const paths = [
     keys: "no insurance uninsured without insurance cost price expensive estimate cash",
     steps: [
       "You can still be treated. Say “hoken ga arimasen” (I don’t have insurance) at reception and ask for a cost estimate.",
-      "Clinics may set their own price for uninsured patients, sometimes above the standard rate. Bring cash or a card.",
+      "Hospitals may set their own price for uninsured patients, and some charge double the standard rate or ask for a deposit. Call ahead.",
       "If you live here for 3 months or more, you are required to join NHI. Your ward office can help you enroll.",
     ],
-    cost: "You pay 100% of the cost, and hospitals may charge more than the insured rate.",
+    cost: "You pay 100% of the cost, and hospitals may charge more than the standard fee.",
   },
 ];
 
@@ -264,34 +284,35 @@ const info = [
     title: "Find a clinic that speaks your language",
     body: "Himawari, the Tokyo Metropolitan Health and Medical Information Center, finds clinics by area, specialty and language.",
     phone: "03-5285-8181",
-    note: "Every day, 9:00–20:00",
+    note: "Every day, 9:00–20:00, in English, Chinese, Korean, Thai and Spanish",
     keys: "english language interpreter clinic find search himawari foreign language",
   },
   {
     title: "Medical information in many languages",
-    body: "AMDA International Medical Information Center explains how Japanese care works and suggests clinics.",
+    body: "AMDA International Medical Information Center explains how Japanese care works, suggests clinics and offers free phone interpreting.",
     phone: "03-6233-9266",
+    note: "Weekdays, about 10:00–16:00; languages vary by day",
     keys: "amda english language interpreter help advice",
   },
   {
     title: "Ambulance and emergencies",
-    body: "Call 119 for an ambulance. The ambulance is free; the hospital bills you for treatment as usual.",
+    body: "Call 119 for an ambulance. Interpreters can join the call in English and other languages. The ride is free; the hospital bills you for treatment.",
     phone: "119",
     keys: "ambulance emergency 119 urgent accident fire",
   },
   {
     title: "Start at a clinic, not a big hospital",
-    body: "For everyday problems go to a local clinic first. Large hospitals add an extra fee if you come without a referral letter.",
+    body: "For everyday problems go to a local clinic first. Large hospitals usually add a fee, often around ¥7,700, if you come without a referral letter.",
     keys: "clinic hospital referral letter fee where to go first",
   },
   {
     title: "Prescriptions",
-    body: "Doctors usually give a prescription you take to a separate pharmacy. Insurance covers medicine at the same rate.",
+    body: "Doctors usually give you a prescription you take to a separate pharmacy. Insurance covers medicine at the same rate.",
     keys: "pharmacy prescription medicine drugs drugstore",
   },
   {
     title: "What to bring",
-    body: "Your insurance card (or My Number card), residence card or passport, any medicine you take, and cash or a card.",
+    body: "Your My Number card or insurance certificate, residence card or passport, any medicine you take, and cash or a card.",
     keys: "bring documents card passport residence card my number what to bring",
   },
 ];

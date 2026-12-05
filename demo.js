@@ -56,6 +56,7 @@ task("finder", "Build the coverage finder and search", "eng-1", "claimed");
 task("content", "Write the insurance and help pages", "eng-2", "claimed");
 task("quality", "Verify acceptance criteria", "qa");
 task("review", "Review the finished guide", "reviewer");
+task("facts", "Check every fact against official sources", "reviewer");
 task("ship", "Ship the guide", "release");
 msg("architect", "@eng-1 Each situation is one card; search reads every card's keywords.");
 msg("eng-2", "Writing steps for company insurance, NHI, travel insurance and no insurance.");
@@ -86,7 +87,23 @@ emit("eng-1", "gate", { name: "unit tests", passed: 6, total: 6 });
 update("quality", "done");
 handoff("quality", "reviewer");
 update("review", "claimed");
-msg("reviewer", "Reviewed the guide. All four criteria have passing evidence.");
+update("facts", "claimed");
+emit("reviewer", "tool", { name: "web_search", detail: "Tokyo Medical Information Site, JNTO, AMDA" });
+msg("reviewer", "Phone numbers match official pages, but AMDA only answers on weekdays.");
+task("hours", "Add AMDA's weekday hours and official links", "eng-2", "claimed", "bug");
+emit("reviewer", "handoff", {
+  from: "reviewer",
+  to: "eng-2",
+  taskId: "hours",
+  title: "Add AMDA's weekday hours and official links",
+  eventId: "hours-eng-2",
+});
+msg("reviewer", "@eng-2 Add AMDA's hours and a not-an-official-source notice linking the Tokyo site.");
+update("hours", "done");
+handoff("hours", "reviewer");
+emit("reviewer", "gate", { name: "fact check", passed: 12, total: 12 });
+update("facts", "done");
+msg("reviewer", "Reviewed the guide. Every criterion passes and every fact cites an official page.");
 update("review", "done");
 handoff("review", "release");
 update("ship", "claimed");
@@ -97,6 +114,7 @@ emit("release", "ship", {
     { criterion: "Search in everyday words", test: "search.terms", status: "passed" },
     { criterion: "Find help in English", test: "contacts.english", status: "passed" },
     { criterion: "Emergency numbers always visible", test: "layout.emergency", status: "passed" },
+    { criterion: "Facts match official sources", test: "review.facts", status: "passed" },
   ],
 });
 update("ship", "done");
