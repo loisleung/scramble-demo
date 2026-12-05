@@ -1,30 +1,382 @@
 <!doctype html>
 <html lang="en">
-  <meta charset="utf-8" /><meta
-    name="viewport"
-    content="width=device-width,initial-scale=1"
-  /><title>Field notebook demo preview</title
-  ><style>
-    body {
-      background: #f8f7ec;
-      color: #25392e;
-      font:
-        16px Georgia,
-        serif;
-      padding: 3vw 6vw;
-    }
-    small {
-      font: 12px monospace;
-    }
-    h1 {
-      border-bottom: 1px solid #a9ad9d;
-      padding-bottom: 16px;
-    }
-    p {
-      max-width: 55ch;
-    }</style
-  ><small>Demo preview</small>
-  <h1>Field notebook</h1>
-  <h2>Morning observations</h2>
-  <p>A first entry in the shared notebook.</p>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Healthcare in Tokyo · A guide for international residents and visitors</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --card: #fff;
+    --ink: #14181f;
+    --muted: #5b6472;
+    --line: #e4e7ec;
+    --accent: #0f766e;
+    --accent-soft: #e6f4f2;
+    --alert: #b42318;
+    --alert-soft: #fdecea;
+    --radius: 14px;
+    --shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 4px 12px rgba(16, 24, 40, 0.04);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  }
+  a { color: var(--accent); }
+  .emergency {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 20px;
+    align-items: center;
+    padding: 10px 24px;
+    background: var(--alert);
+    color: #fff;
+    font-size: 14px;
+  }
+  .emergency strong { font-weight: 700; }
+  .emergency a { color: #fff; font-weight: 700; }
+  main { max-width: 960px; margin: 0 auto; padding: 40px 24px 64px; }
+  .eyebrow {
+    margin: 0 0 8px;
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  h1 { margin: 0; font-size: clamp(28px, 4vw, 40px); line-height: 1.15; letter-spacing: -0.02em; }
+  .lede { max-width: 60ch; margin: 12px 0 28px; color: var(--muted); font-size: 17px; }
+  .search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 16px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    box-shadow: var(--shadow);
+  }
+  .search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+  .search svg { flex: none; color: var(--muted); }
+  .search input {
+    flex: 1;
+    min-width: 0;
+    padding: 14px 0;
+    border: 0;
+    outline: 0;
+    background: none;
+    font: inherit;
+    font-size: 16px;
+  }
+  .hint { margin: 8px 4px 0; color: var(--muted); font-size: 13px; }
+  h2 { margin: 40px 0 6px; font-size: 20px; letter-spacing: -0.01em; }
+  .section-lede { margin: 0 0 16px; color: var(--muted); }
+  .chips { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .chip {
+    padding: 16px;
+    text-align: left;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .chip:hover { border-color: #c9ced6; }
+  .chip[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .chip b { display: block; margin-bottom: 4px; }
+  .chip span { color: var(--muted); font-size: 13px; }
+  .path {
+    margin-top: 16px;
+    padding: 24px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+  .path h3 { margin: 0 0 4px; font-size: 18px; }
+  .tag {
+    display: inline-block;
+    margin-bottom: 12px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .tag.warn { background: var(--alert-soft); color: var(--alert); }
+  ol.steps { margin: 12px 0 0; padding: 0; list-style: none; counter-reset: s; }
+  ol.steps li { position: relative; padding: 0 0 14px 40px; counter-increment: s; }
+  ol.steps li::before {
+    content: counter(s);
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .cost {
+    display: flex;
+    gap: 12px;
+    margin-top: 6px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: var(--bg);
+    font-size: 14px;
+  }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+  .card {
+    padding: 18px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+  .card h3 { margin: 0 0 6px; font-size: 16px; }
+  .card p { margin: 0; color: var(--muted); font-size: 14px; }
+  .card .phone { display: inline-block; margin-top: 10px; font-weight: 700; font-size: 15px; }
+  .empty { padding: 24px; text-align: center; color: var(--muted); }
+  footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+  [hidden] { display: none !important; }
+  /* On phones the bar stays at the top of the page but doesn't cover the guide. */
+  @media (max-width: 600px) {
+    .emergency { position: static; padding: 10px 16px; font-size: 13px; gap: 2px 14px; }
+    main { padding: 28px 16px 48px; }
+  }
+</style>
+</head>
+<body>
+  <div class="emergency" role="region" aria-label="Emergency numbers">
+    <span><strong>Emergency:</strong> ambulance <a href="tel:119">119</a> (free, 24 hours)</span>
+    <span>Police <a href="tel:110">110</a></span>
+    <span>Visitor hotline in English <a href="tel:05038162787">050-3816-2787</a> (24 hours)</span>
+  </div>
+  <main>
+    <p class="eyebrow">Tokyo · Health</p>
+    <h1>Getting medical care in Tokyo</h1>
+    <p class="lede">
+      What to do if you live in or visit Tokyo and need a doctor, with or without Japanese health
+      insurance.
+    </p>
+
+    <label class="search">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <span hidden>Search the guide</span>
+      <input id="q" type="search" placeholder="Search: NHI, uninsured, English clinic, pharmacy…" autocomplete="off" />
+    </label>
+    <p class="hint" id="hint">Try “kokuho”, “travel insurance”, “cost” or “ambulance”.</p>
+
+    <section id="finder">
+      <h2>What’s your situation?</h2>
+      <p class="section-lede">Pick the one that fits you to see your steps and what you’ll pay.</p>
+      <div class="chips" id="chips" role="group" aria-label="Insurance situation"></div>
+      <article class="path" id="path" aria-live="polite"></article>
+    </section>
+
+    <section id="results-section">
+      <h2 id="results-title">Useful to know</h2>
+      <div class="cards" id="cards"></div>
+      <p class="empty" id="empty" hidden>Nothing matches that yet. Try a shorter word, or call Himawari below.</p>
+    </section>
+
+    <footer>
+      Built by the Scramble demo team. A summary for illustration: rules, fees and opening hours
+      change, so confirm with your ward office, your insurer or the Tokyo Metropolitan Government
+      before you rely on it.
+    </footer>
+  </main>
+
+<script>
+const paths = [
+  {
+    id: "employee",
+    title: "I work for a company in Japan",
+    short: "Employee health insurance (shakai hoken)",
+    tag: "Covered",
+    keys: "employee health insurance shakai hoken company work job employer kenko hoken card",
+    steps: [
+      "Your employer enrolls you when you start. You receive a health insurance card (or use your My Number card).",
+      "Bring the card to any clinic or hospital. Family members you support may be covered too.",
+      "If a month’s bills get very high, the high-cost medical expense benefit caps what you pay.",
+    ],
+    cost: "You usually pay 30% of the cost at the counter. Premiums come out of your salary.",
+  },
+  {
+    id: "nhi",
+    title: "I live here but don’t have company insurance",
+    short: "National Health Insurance (NHI, kokuho)",
+    tag: "Covered once you join",
+    keys: "national health insurance nhi kokuho kokumin kenko hoken student freelance self-employed resident ward office city hall join enroll",
+    steps: [
+      "If you are staying 3 months or more, join NHI at your ward or city office after registering your address. Bring your residence card.",
+      "You get an insurance card. Premiums are based on last year’s income; students and low earners often pay less.",
+      "Show the card at clinics and pharmacies, as with company insurance.",
+    ],
+    cost: "You usually pay 30% of the cost. Join promptly: unpaid premiums can be charged back from the date you became eligible.",
+  },
+  {
+    id: "travel",
+    title: "I’m visiting on a short stay",
+    short: "Travel or private insurance",
+    tag: "Pay first, claim later",
+    keys: "visitor tourist short stay travel insurance private insurance claim receipt cashless",
+    steps: [
+      "Short-term visitors can’t join Japan’s public insurance. Check whether your insurer has partner hospitals that bill them directly.",
+      "Otherwise pay at the clinic, then keep the receipt and the doctor’s statement.",
+      "Send them to your insurer to claim the money back.",
+    ],
+    cost: "You pay the full cost upfront. A simple clinic visit is often several thousand yen; ask for an estimate first.",
+  },
+  {
+    id: "none",
+    title: "I don’t have any insurance",
+    short: "Uninsured",
+    tag: "Full cost",
+    warn: true,
+    keys: "no insurance uninsured without insurance cost price expensive estimate cash",
+    steps: [
+      "You can still be treated. Say “hoken ga arimasen” (I don’t have insurance) at reception and ask for a cost estimate.",
+      "Clinics may set their own price for uninsured patients, sometimes above the standard rate. Bring cash or a card.",
+      "If you live here for 3 months or more, you are required to join NHI. Your ward office can help you enroll.",
+    ],
+    cost: "You pay 100% of the cost, and hospitals may charge more than the insured rate.",
+  },
+];
+
+const info = [
+  {
+    title: "Find a clinic that speaks your language",
+    body: "Himawari, the Tokyo Metropolitan Health and Medical Information Center, finds clinics by area, specialty and language.",
+    phone: "03-5285-8181",
+    note: "Every day, 9:00–20:00",
+    keys: "english language interpreter clinic find search himawari foreign language",
+  },
+  {
+    title: "Medical information in many languages",
+    body: "AMDA International Medical Information Center explains how Japanese care works and suggests clinics.",
+    phone: "03-6233-9266",
+    keys: "amda english language interpreter help advice",
+  },
+  {
+    title: "Ambulance and emergencies",
+    body: "Call 119 for an ambulance. The ambulance is free; the hospital bills you for treatment as usual.",
+    phone: "119",
+    keys: "ambulance emergency 119 urgent accident fire",
+  },
+  {
+    title: "Start at a clinic, not a big hospital",
+    body: "For everyday problems go to a local clinic first. Large hospitals add an extra fee if you come without a referral letter.",
+    keys: "clinic hospital referral letter fee where to go first",
+  },
+  {
+    title: "Prescriptions",
+    body: "Doctors usually give a prescription you take to a separate pharmacy. Insurance covers medicine at the same rate.",
+    keys: "pharmacy prescription medicine drugs drugstore",
+  },
+  {
+    title: "What to bring",
+    body: "Your insurance card (or My Number card), residence card or passport, any medicine you take, and cash or a card.",
+    keys: "bring documents card passport residence card my number what to bring",
+  },
+];
+
+const $ = (id) => document.getElementById(id);
+let chosen = "nhi";
+
+function renderChips() {
+  $("chips").replaceChildren(...paths.map((p) => {
+    const b = document.createElement("button");
+    b.className = "chip";
+    b.type = "button";
+    b.setAttribute("aria-pressed", String(p.id === chosen));
+    b.innerHTML = "<b></b><span></span>";
+    b.querySelector("b").textContent = p.title;
+    b.querySelector("span").textContent = p.short;
+    b.onclick = () => { chosen = p.id; renderChips(); renderPath(); };
+    return b;
+  }));
+}
+
+function renderPath() {
+  const p = paths.find((x) => x.id === chosen);
+  const el = $("path");
+  el.innerHTML = '<span class="tag"></span><h3></h3><ol class="steps"></ol><div class="cost"><strong>What you pay</strong><span></span></div>';
+  el.querySelector(".tag").textContent = p.tag;
+  el.querySelector(".tag").classList.toggle("warn", Boolean(p.warn));
+  el.querySelector("h3").textContent = p.short;
+  el.querySelector("ol").replaceChildren(...p.steps.map((s) => {
+    const li = document.createElement("li");
+    li.textContent = s;
+    return li;
+  }));
+  el.querySelector(".cost span").textContent = p.cost;
+}
+
+function card(item) {
+  const c = document.createElement("article");
+  c.className = "card";
+  c.innerHTML = "<h3></h3><p></p>";
+  c.querySelector("h3").textContent = item.title;
+  c.querySelector("p").textContent = item.body + (item.note ? " " + item.note + "." : "");
+  if (item.phone) {
+    const a = document.createElement("a");
+    a.className = "phone";
+    a.href = "tel:" + item.phone.replace(/\D/g, "");
+    a.textContent = item.phone;
+    c.append(a);
+  }
+  return c;
+}
+
+const words = (s) => s.toLowerCase().split(/[^a-z0-9#]+/).filter(Boolean);
+function matches(text, query) {
+  const hay = text.toLowerCase();
+  return words(query).every((w) => hay.includes(w));
+}
+
+function search() {
+  const q = $("q").value.trim();
+  const finder = $("finder");
+  if (!q) {
+    finder.hidden = false;
+    $("results-title").textContent = "Useful to know";
+    $("cards").replaceChildren(...info.map(card));
+    $("empty").hidden = true;
+    return;
+  }
+  // Searching shows matching situations as cards next to the matching tips.
+  finder.hidden = true;
+  const hits = [
+    ...paths
+      .filter((p) => matches([p.title, p.short, p.keys, p.cost, ...p.steps].join(" "), q))
+      .map((p) => ({ title: p.short, body: p.steps[0] + " " + p.cost })),
+    ...info.filter((i) => matches([i.title, i.body, i.keys].join(" "), q)),
+  ];
+  $("results-title").textContent = hits.length + (hits.length === 1 ? " result" : " results");
+  $("cards").replaceChildren(...hits.map(card));
+  $("empty").hidden = hits.length > 0;
+}
+
+$("q").addEventListener("input", search);
+renderChips();
+renderPath();
+search();
+</script>
+</body>
 </html>

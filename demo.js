@@ -36,66 +36,67 @@ function handoff(id, to) {
   emit(to, "handoff", { from: owner, to, taskId: id, title, eventId: id + "-" + to });
 }
 emit("pm", "msg", {
-  idea: "Build a shared field notebook",
+  idea: "Help foreigners in Tokyo find out how to get healthcare, with or without insurance",
   provider: "codex",
-  text: "Opening the field notebook brief.",
+  text: "Opening the Tokyo healthcare guide brief.",
 });
-task("spec", "Define notebook criteria", "pm", "claimed");
-msg("pm", "@architect SPEC.md is ready for layout.");
+task("spec", "Define the healthcare guide criteria", "pm", "claimed");
+msg("pm", "@architect SPEC.md covers four insurance situations, search and emergency help.");
 update("spec", "done");
 handoff("spec", "architect");
 handoff("spec", "designer");
-task("design", "Design the notebook layout", "architect", "claimed");
-task("tokens", "Choose type and spacing", "designer", "claimed");
-msg("designer", "Writing the empty and editing states in UI.md.");
+task("design", "Plan the coverage finder and search", "architect", "claimed");
+task("tokens", "Design a calm, readable guide", "designer", "claimed");
+msg("designer", "Clean cards, one teal accent, emergency numbers pinned at the top.");
 update("design", "done");
 update("tokens", "done");
 handoff("design", "eng-1");
 handoff("tokens", "eng-2");
-task("editor", "Build the note editor", "eng-1", "claimed");
-task("store", "Persist notebook entries", "eng-2", "claimed");
+task("finder", "Build the coverage finder and search", "eng-1", "claimed");
+task("content", "Write the insurance and help pages", "eng-2", "claimed");
 task("quality", "Verify acceptance criteria", "qa");
-task("review", "Review the merged notebook", "reviewer");
-task("ship", "Ship the notebook", "release");
-msg("architect", "@eng-1 Editor and storage interfaces are in DESIGN.md.");
-msg("eng-1", "The editing flow is ready for tests.");
-msg("eng-2", "Checking local persistence after reload.");
-emit("eng-2", "tool", { name: "write_file", detail: "src/storage.js" });
-emit("eng-1", "tool", { name: "write_file", detail: "public/editor.js" });
-emit("eng-1", "cost", { provider: "codex", usd: null, tokens: 2840 });
-emit("eng-2", "cost", { provider: "codex", usd: null, tokens: 2310 });
-update("editor", "done");
-update("store", "done");
-handoff("editor", "qa");
-handoff("store", "qa");
+task("review", "Review the finished guide", "reviewer");
+task("ship", "Ship the guide", "release");
+msg("architect", "@eng-1 Each situation is one card; search reads every card's keywords.");
+msg("eng-2", "Writing steps for company insurance, NHI, travel insurance and no insurance.");
+emit("eng-1", "tool", { name: "write_file", detail: "public/finder.js" });
+emit("eng-2", "tool", { name: "write_file", detail: "public/guide.json" });
+emit("eng-1", "cost", { provider: "codex", usd: null, tokens: 3120 });
+emit("eng-2", "cost", { provider: "codex", usd: null, tokens: 2760 });
+msg("eng-1", "The finder and search are ready for tests.");
+update("finder", "done");
+update("content", "done");
+handoff("finder", "qa");
+handoff("content", "qa");
 update("quality", "claimed");
-emit("qa", "gate", { name: "holdout", passed: 2, total: 3 });
-task("fix", "Keep edits after reload", "eng-2", "claimed", "bug");
-emit("qa", "handoff", { from: "qa", to: "eng-2", taskId: "fix", title: "Keep edits after reload", eventId: "fix-eng-2" });
-msg(
-  "qa",
-  "@eng-2 Changes disappear after a reload. See the persistence criterion.",
-);
+emit("qa", "gate", { name: "holdout", passed: 3, total: 4 });
+task("fix", "Match 'NHI' and 'kokuho' in search", "eng-1", "claimed", "bug");
+emit("qa", "handoff", {
+  from: "qa",
+  to: "eng-1",
+  taskId: "fix",
+  title: "Match 'NHI' and 'kokuho' in search",
+  eventId: "fix-eng-1",
+});
+msg("qa", "@eng-1 Searching 'NHI' finds nothing. People use the short names.");
 update("fix", "done");
 handoff("fix", "qa");
-emit("qa", "gate", { name: "holdout", passed: 3, total: 3 });
-emit("eng-1", "gate", { name: "unit tests", passed: 4, total: 4 });
+emit("qa", "gate", { name: "holdout", passed: 4, total: 4 });
+emit("eng-1", "gate", { name: "unit tests", passed: 6, total: 6 });
 update("quality", "done");
 handoff("quality", "reviewer");
 update("review", "claimed");
-msg(
-  "reviewer",
-  "Reviewed the merge. All three criteria have passing evidence.",
-);
+msg("reviewer", "Reviewed the guide. All four criteria have passing evidence.");
 update("review", "done");
 handoff("review", "release");
 update("ship", "claimed");
 emit("release", "ship", {
   url: "./demo-preview.html",
   criteria: [
-    { criterion: "Create a note", test: "editor.create", status: "passed" },
-    { criterion: "Edit a note", test: "editor.edit", status: "passed" },
-    { criterion: "Reload a note", test: "storage.reload", status: "passed" },
+    { criterion: "Choose your insurance situation", test: "finder.paths", status: "passed" },
+    { criterion: "Search in everyday words", test: "search.terms", status: "passed" },
+    { criterion: "Find help in English", test: "contacts.english", status: "passed" },
+    { criterion: "Emergency numbers always visible", test: "layout.emergency", status: "passed" },
   ],
 });
 update("ship", "done");
