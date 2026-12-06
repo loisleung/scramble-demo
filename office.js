@@ -501,7 +501,7 @@
   }
   function worker(s, point, t, walking, folder) {
     const seated = !walking,
-      step = walking && Math.floor(t / 145) % 2 === 1;
+      step = walking && Math.floor(t / 180) % 2 === 1;
     const on = active.has(s.name) && !reduced.matches;
     if (walking)
       plane(
@@ -735,7 +735,7 @@
       total,
       start: t,
       // A replay walks quickly so each handoff fits between its events.
-      travel: event.quick ? Math.max(350, total * 40) : Math.max(1100, total * 115),
+      travel: event.quick ? Math.max(440, total * 50) : Math.max(1400, total * 145),
       pause: event.quick ? 200 : 850,
       transferred: false,
     };
